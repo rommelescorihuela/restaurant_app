@@ -11,12 +11,31 @@ class RegistrationTest extends TestCase
 
     public function test_registration_screen_can_be_rendered(): void
     {
-        $response = $this->get('/register');
-
-        $response->assertStatus(200);
+        $this->get('/register')->assertStatus(200);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_un_restaurante_nuevo_se_registra_y_autentica(): void
+    {
+        $response = $this->post('/register', [
+            'company_name' => 'Restaurante Demo',
+            'subdomain' => 'demo',
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect('/app');
+
+        $this->assertDatabaseHas('tenants', ['id' => 'demo', 'name' => 'Restaurante Demo']);
+        $this->assertDatabaseHas('users', [
+            'email' => 'test@example.com',
+            'restaurant_id' => 'demo',
+        ]);
+    }
+
+    public function test_el_registro_exige_datos_del_restaurante(): void
     {
         $response = $this->post('/register', [
             'name' => 'Test User',
@@ -25,7 +44,32 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertSessionHasErrors(['company_name', 'subdomain']);
+        $this->assertGuest();
+    }
+
+    public function test_no_se_pueden_repetir_subdominios(): void
+    {
+        $this->post('/register', [
+            'company_name' => 'Uno',
+            'subdomain' => 'demo',
+            'name' => 'Uno',
+            'email' => 'uno@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        auth()->logout();
+
+        $response = $this->post('/register', [
+            'company_name' => 'Dos',
+            'subdomain' => 'demo',
+            'name' => 'Dos',
+            'email' => 'dos@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors(['subdomain']);
     }
 }

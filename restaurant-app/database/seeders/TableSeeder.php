@@ -9,6 +9,7 @@ class TableSeeder extends Seeder
 {
     public function run(): void
     {
+        // Las mesas pertenecen al restaurante demo; sin esto la tenancy las oculta.
         $tables = [
             ['number' => '1', 'capacity' => 2, 'location' => 'Interior'],
             ['number' => '2', 'capacity' => 2, 'location' => 'Interior'],
@@ -27,7 +28,7 @@ class TableSeeder extends Seeder
         foreach ($tables as $table) {
             Table::updateOrCreate(
                 ['number' => $table['number']],
-                $table
+                $table + ['restaurant_id' => 'demo']
             );
         }
     }

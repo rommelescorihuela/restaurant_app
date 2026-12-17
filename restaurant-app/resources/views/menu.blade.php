@@ -36,7 +36,7 @@
                 </button>
             </template>
             <template x-if="sent">
-                <div class="flex items-center gap-2 px-5 py-3 bg-emerald-600 text-white font-semibold rounded-full shadow-lg animate-bounce">
+                <div class="flex items-center gap-2 px-5 py-3 bg-emerald-600 text-white font-semibold rounded-full shadow-lg">
                     <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     Mesonero en camino
                 </div>
@@ -57,11 +57,11 @@
             <div class="w-16 h-1 bg-gradient-to-r from-gold-500 to-gold-400 mx-auto mt-4 rounded-full"></div>
             <p class="text-cream-300 mt-4 text-lg max-w-2xl mx-auto">Cada platillo es preparado con ingredientes frescos y el cariño de nuestra cocina.</p>
         </div>
-        <div class="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-cream-50 to-transparent"></div>
+        <div class="absolute bottom-0 inset-x-0 h-px bg-gold-500/30"></div>
     </section>
 
     @if ($categories->isNotEmpty())
-        <nav class="sticky top-16 lg:top-20 z-40 bg-cream-50/95 backdrop-blur-md border-b border-espresso-100 shadow-sm"
+        <nav class="relative sticky top-16 lg:top-20 z-40 bg-cream-50/95 backdrop-blur-md border-b border-espresso-100 shadow-sm"
              x-data="{
                 active: '{{ $categories->first()->slug ?? $categories->first()->id }}',
                 scrollTo(id) {
@@ -83,6 +83,8 @@
                     @endforeach
                 </div>
             </div>
+            {{-- Pista de desplazamiento: en móvil la fila de categorías se corta --}}
+            <div class="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-cream-50 to-transparent sm:hidden" aria-hidden="true"></div>
         </nav>
 
         @foreach ($categories as $category)
@@ -100,13 +102,11 @@
                     <div class="grid md:grid-cols-2 gap-4">
                         @forelse ($category->dishes as $dish)
                             <div class="dish-card group bg-white rounded-xl p-4 lg:p-5 shadow-sm border border-espresso-100 hover:border-gold-200/50 flex items-start gap-4 entrance-d2">
-                                <div class="w-16 h-16 lg:w-20 lg:h-20 rounded-xl bg-gradient-to-br from-espresso-100 to-espresso-200 shrink-0 overflow-hidden flex items-center justify-center">
-                                    @if ($dish->getFirstMediaUrl('dish_photo'))
-                                        <img src="{{ $dish->getFirstMediaUrl('dish_photo', 'thumb') }}" alt="{{ $dish->name }}" class="w-full h-full object-cover">
-                                    @else
-                                        <span class="text-2xl">🍽</span>
-                                    @endif
-                                </div>
+                                @if ($dish->getFirstMediaUrl('dish_photo'))
+                                    <div class="w-16 h-16 lg:w-20 lg:h-20 rounded-xl shrink-0 overflow-hidden">
+                                        <img src="{{ $dish->getFirstMediaUrl('dish_photo', 'thumb') }}" alt="{{ $dish->name }}" class="w-full h-full object-cover" loading="lazy">
+                                    </div>
+                                @endif
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-start justify-between gap-2">
                                         <h3 class="font-display text-base lg:text-lg font-bold text-espresso-900 group-hover:text-gold-700 transition-colors">
@@ -117,10 +117,11 @@
                                     @if ($dish->description)
                                         <p class="text-espresso-500 text-xs lg:text-sm mt-1 line-clamp-2">{{ $dish->description }}</p>
                                     @endif
-                                    <span class="inline-flex items-center gap-1.5 mt-2 text-xs {{ $dish->is_available ? 'text-emerald-600' : 'text-red-500' }}">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $dish->is_available ? 'bg-emerald-500' : 'bg-red-500' }}"></span>
-                                        {{ $dish->is_available ? 'Disponible' : 'Agotado' }}
-                                    </span>
+                                    @unless ($dish->is_available)
+                                        <span class="inline-flex items-center gap-1.5 mt-2 text-xs text-red-500">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Agotado
+                                        </span>
+                                    @endunless
                                 </div>
                             </div>
                         @empty

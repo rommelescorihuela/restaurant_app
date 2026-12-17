@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Dish;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Table;
+use App\Models\Restaurant;
 use App\Models\User;
 use App\Models\WasteRecord;
 use Database\Seeders\RoleSeeder;
@@ -109,7 +109,9 @@ class CocinaModuleTest extends TestCase
 
     public function test_public_menu_page_loads(): void
     {
-        $response = $this->get('/menu');
+        Restaurant::create(['id' => 'demo', 'name' => 'Restaurante Demo']);
+
+        $response = $this->get('/demo/menu');
         $response->assertStatus(200);
     }
 
@@ -133,7 +135,14 @@ class CocinaModuleTest extends TestCase
 
     public function test_cocina_tv_page_loads(): void
     {
-        $response = $this->get('/cocina/tv');
+        Restaurant::create(['id' => 'demo', 'name' => 'Restaurante Demo']);
+
+        $response = $this->get('/demo/cocina');
         $response->assertStatus(200);
+    }
+
+    public function test_el_menu_sin_restaurante_no_existe(): void
+    {
+        $this->get('/menu')->assertNotFound();
     }
 }

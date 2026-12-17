@@ -46,6 +46,7 @@ class ReservationSeeder extends Seeder
                 [
                     'guest_count' => $r['guest_count'],
                     'status' => $r['status'],
+                    'restaurant_id' => 'demo',
                 ]
             );
         }

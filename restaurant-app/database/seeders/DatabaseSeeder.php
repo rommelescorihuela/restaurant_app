@@ -30,5 +30,16 @@ class DatabaseSeeder extends Seeder
             ReservationSeeder::class,
             RoleSeeder::class,
         ]);
+
+        // Usuario del salón: sin un usuario con `restaurant_id` el panel `/app` es inaccesible.
+        User::firstOrCreate(
+            ['email' => 'mesonero@restaurant.com'],
+            [
+                'name' => 'Mesonero Demo',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+                'restaurant_id' => 'demo',
+            ]
+        )->assignRole('mesonero');
     }
 }

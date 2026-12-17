@@ -21,7 +21,7 @@ class CustomerSeeder extends Seeder
         foreach ($customers as $customer) {
             Customer::updateOrCreate(
                 ['email' => $customer['email']],
-                $customer
+                $customer + ['restaurant_id' => 'demo']
             );
         }
     }
